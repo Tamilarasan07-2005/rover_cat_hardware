@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="rover_cat_autonomy">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.100364922 0.00258840778 -0.121385966" rpy="0 0 0" />
+      <mass value="2.71804848" />
+      <inertia ixx="0.0874888508" ixy="0.000365745822" ixz="0.0040892328" iyy="0.125139148" iyz="-0.000612481721" izz="0.149077108" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/base_link.STL" /></geometry>
+      <material name=""><color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/base_link_collision.STL" /></geometry>
+    </collision>
+  </link>
+
+  <link
+    name="right_front_wheel">
+    <inertial>
+      <origin
+        xyz="0.00011203 -0.050056 0.00011264"
+        rpy="0 0 0" />
+      <mass
+        value="0.66046" />
+      <inertia
+        ixx="0.0022545"
+        ixy="-3.7801E-06"
+        ixz="1.3805E-08"
+        iyy="0.003902"
+        iyz="-3.8493E-06"
+        izz="0.0022545" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_cat_autonomy/meshes/right_front_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <!-- cylinder, not the 95k-triangle tread mesh: smooth rolling contact, no mesh-contact jitter.
+           Centre/size from the STL: tread radius 0.100, width 0.085, centred 48.8 mm to the side of the joint. -->
+      <origin xyz="0 -0.0488 0" rpy="1.5707963 0 0" />
+      <geometry><cylinder radius="0.1" length="0.085" /></geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_front_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="0.41732 -0.22451 -0.33045"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="right_front_wheel" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link
+    name="right_rear_wheel">
+    <inertial>
+      <origin
+        xyz="-0.00011779 -0.050056 0.00011131"
+        rpy="0 0 0" />
+      <mass
+        value="0.66046" />
+      <inertia
+        ixx="0.0022545"
+        ixy="3.856E-06"
+        ixz="-2.0224E-09"
+        iyy="0.003902"
+        iyz="-3.8318E-06"
+        izz="0.0022545" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_cat_autonomy/meshes/right_rear_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <!-- cylinder, not the 95k-triangle tread mesh: smooth rolling contact, no mesh-contact jitter.
+           Centre/size from the STL: tread radius 0.100, width 0.085, centred 48.8 mm to the side of the joint. -->
+      <origin xyz="0 -0.0488 0" rpy="1.5707963 0 0" />
+      <geometry><cylinder radius="0.1" length="0.085" /></geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_rear_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.18454 -0.2245 -0.33045"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="right_rear_wheel" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link
+    name="left_rear_wheel">
+    <inertial>
+      <origin
+        xyz="-0.00021282 -0.00069944 0.0021605"
+        rpy="0 0 0" />
+      <mass
+        value="0.66046" />
+      <inertia
+        ixx="0.0022545"
+        ixy="-3.8672E-06"
+        ixz="-1.1901E-08"
+        iyy="0.003902"
+        iyz="3.7837E-06"
+        izz="0.0022545" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_cat_autonomy/meshes/left_rear_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <!-- cylinder, not the 95k-triangle tread mesh: smooth rolling contact, no mesh-contact jitter.
+           Centre/size from the STL: tread radius 0.100, width 0.085, centred 2.0 mm to the side of the joint. -->
+      <origin xyz="0 -0.0020 0" rpy="1.5707963 0 0" />
+      <geometry><cylinder radius="0.1" length="0.085" /></geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_rear_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="-0.18445 0.27525 -0.33249"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="left_rear_wheel" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link
+    name="left_front_wheel">
+    <inertial>
+      <origin
+        xyz="0.00011203 -0.050056 0.00011264"
+        rpy="0 0 0" />
+      <mass
+        value="0.66046" />
+      <inertia
+        ixx="0.0022545"
+        ixy="-3.7801E-06"
+        ixz="1.3805E-08"
+        iyy="0.003902"
+        iyz="-3.8493E-06"
+        izz="0.0022545" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://rover_cat_autonomy/meshes/left_front_wheel.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <!-- cylinder, not the 95k-triangle tread mesh: smooth rolling contact, no mesh-contact jitter.
+           Centre/size from the STL: tread radius 0.100, width 0.085, centred 2.0 mm to the side of the joint. -->
+      <origin xyz="0 -0.0020 0" rpy="1.5707963 0 0" />
+      <geometry><cylinder radius="0.1" length="0.085" /></geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_front_wheel_joint"
+    type="continuous">
+    <origin
+      xyz="0.417821358243153 0.275254058776326 -0.332502188276545"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="left_front_wheel" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <!-- ===== Added: bucket lift + tilt (existing meshes split out of base_link, no new mechanism) ===== -->
+  <link name="bucket_arm">
+    <inertial>
+      <origin xyz="0.102696004 -0.000405766854 -0.0604017747" rpy="0 0 0" />
+      <mass value="0.33024205" />
+      <inertia ixx="0.00489404307" ixy="-1.86056818e-05" ixz="0.000515590648" iyy="0.0013018378" iyz="-1.84317894e-06" izz="0.00497639113" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/bucket_arm.STL" /></geometry>
+      <material name=""><color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/bucket_arm_collision.STL" /></geometry>
+    </collision>
+  </link>
+  <link name="bucket">
+    <inertial>
+      <origin xyz="-0.00992366205 0.000914938638 0.00283970663" rpy="0 0 0" />
+      <mass value="0.148574004" />
+      <inertia ixx="0.00152864615" ixy="-3.4657817e-06" ixz="4.30795666e-05" iyy="0.000525827234" iyz="1.85800154e-07" izz="0.00132722031" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/bucket.STL" /></geometry>
+      <material name=""><color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/bucket_collision.STL" /></geometry>
+    </collision>
+  </link>
+  <link name="actuator_body">
+    <inertial>
+      <origin xyz="0.0266501643 0.000196436935 -0.0544418967" rpy="0 0 0" />
+      <mass value="0.18371491" />
+      <inertia ixx="0.000251038684" ixy="-1.21850191e-07" ixz="4.6972082e-05" iyy="0.000325511637" iyz="3.69470295e-07" izz="0.000122770745" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/actuator_body.STL" /></geometry>
+      <material name=""><color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://rover_cat_autonomy/meshes/actuator_body_collision.STL" /></geometry>
+    </collision>
+  </link>
+  <!-- Lift: pivot at the arm's rear pin on the base. Positive angle = bucket goes UP (piston retracts). Axis is -Y. -->
+  <joint name="bucket_lift_joint" type="revolute">
+    <origin xyz="0.358 0.0 -0.139" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="bucket_arm" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.15" upper="0.70" effort="50" velocity="0.5" />
+    <dynamics damping="1.0" friction="0.1" />
+  </joint>
+  <!-- Tilt: pivot at the bucket holding edge (arm tip). Positive angle raises the bucket's front lip. Axis is -Y. -->
+  <joint name="bucket_tilt_joint" type="revolute">
+    <origin xyz="0.204000 0.000000 -0.169000" rpy="0 0 0" />
+    <parent link="bucket_arm" />
+    <child link="bucket" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.60" upper="0.60" effort="20" velocity="1.0" />
+    <dynamics damping="0.5" friction="0.05" />
+  </joint>
+
+  <!-- Actuator body swings on its own top pivot, following the lift joint (rod end moves on the arm's arc). Not independently driven. -->
+  <joint name="actuator_swing_joint" type="fixed">
+    <origin xyz="0.386 0.0 -0.01" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="actuator_body" />
+  </joint>
+
+  <!-- ===== Intel RealSense D455 Camera ===== -->
+  <!-- camera_link: physical body of the D455, mounted just in front of and below the lidar_link -->
+  <link name="camera_link">
+    <inertial>
+      <!-- D455 mass: ~120 g; CoM at geometric centre -->
+      <origin xyz="-0.03 -0.06 -0.03" rpy="0 0.15 0" />
+      <mass value="0.120" />
+      <!-- Box approx: 124 mm × 26 mm × 29 mm -->
+      <inertia
+        ixx="2.08e-05"
+        ixy="0"
+        ixz="0"
+        iyy="1.56e-04"
+        iyz="0"
+        izz="1.63e-04" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.03 -0.06 -0.03" rpy="0 0.15 0" />
+      <geometry>
+        <!-- Box approximation: width=124 mm, depth=26 mm, height=29 mm -->
+        <box size="0.026 0.124 0.029" />
+      </geometry>
+      <material name="realsense_black">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.026 0.124 0.029" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Fixed joint: camera_link mounted at the former lidar position on base_link -->
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="0.32051 0.0037498 0.1047" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="camera_link" />
+  </joint>
+
+  <!-- camera_optical_frame: ROS optical-frame convention
+       (Z forward, X right, Y down) relative to camera_link
+       (X forward, Y left, Z up → rotate -π/2 around X then -π/2 around Z). -->
+  <link name="camera_optical_frame" />
+
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963" />
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+  </joint>
+
+  <!-- ===== Gazebo (Ignition Fortress) ===== -->
+  <!-- Wheel friction: high grip along the rolling direction, lower sideways grip so the skid-steer can turn.
+       mu1 is the friction along fdir1, which must be given: without it Gazebo picks the direction itself
+       and the "lateral" value is not lateral.  fdir1 is in the collision frame; the wheel cylinder is rolled
+       90 deg about x, so its z axis is the axle:  mu1 = sideways (along the axle), mu2 = rolling direction.
+       The sand is mu 0.9, and the lower value of the two surfaces wins. -->
+  <gazebo reference="right_front_wheel"><mu1>0.5</mu1><mu2>1.0</mu2><fdir1>0 0 1</fdir1></gazebo>
+  <gazebo reference="right_rear_wheel"><mu1>0.5</mu1><mu2>1.0</mu2><fdir1>0 0 1</fdir1></gazebo>
+  <gazebo reference="left_front_wheel"><mu1>0.5</mu1><mu2>1.0</mu2><fdir1>0 0 1</fdir1></gazebo>
+  <gazebo reference="left_rear_wheel"><mu1>0.5</mu1><mu2>1.0</mu2><fdir1>0 0 1</fdir1></gazebo>
+
+  <!-- RealSense D455 (lighter resolution/rate so the GPU/CPU is not saturated).
+       The Sensors *system* lives in the world SDF, NOT inside the sensor. -->
+  <gazebo reference="camera_link">
+    <sensor name="d455_depth" type="depth_camera">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>/camera/depth/image_raw</topic>
+      <ignition_frame_id>camera_optical_frame</ignition_frame_id>
+      <camera name="d455_depth_camera">
+        <horizontal_fov>1.5184</horizontal_fov>
+        <image><width>640</width><height>360</height><format>R_FLOAT32</format></image>
+        <clip><near>0.4</near><far>6.0</far></clip>
+      </camera>
+    </sensor>
+    <sensor name="d455_color" type="camera">
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>/camera/color/image_raw</topic>
+      <ignition_frame_id>camera_optical_frame</ignition_frame_id>
+      <camera name="d455_color_camera">
+        <horizontal_fov>1.5184</horizontal_fov>
+        <image><width>640</width><height>400</height><format>R8G8B8</format></image>
+        <clip><near>0.1</near><far>50.0</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- Bucket controllers: command in radians on /bucket_lift/cmd_pos and /bucket_tilt/cmd_pos -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-joint-position-controller-system"
+            name="ignition::gazebo::systems::JointPositionController">
+      <joint_name>bucket_lift_joint</joint_name>
+      <topic>/bucket_lift/cmd_pos</topic>
+      <p_gain>200</p_gain><i_gain>0.5</i_gain><d_gain>10</d_gain>
+      <i_max>5</i_max><i_min>-5</i_min><cmd_max>50</cmd_max><cmd_min>-50</cmd_min>
+    </plugin>
+    <plugin filename="ignition-gazebo-joint-position-controller-system"
+            name="ignition::gazebo::systems::JointPositionController">
+      <joint_name>bucket_tilt_joint</joint_name>
+      <topic>/bucket_tilt/cmd_pos</topic>
+      <p_gain>60</p_gain><i_gain>0.2</i_gain><d_gain>4</d_gain>
+      <i_max>2</i_max><i_min>-2</i_min><cmd_max>20</cmd_max><cmd_min>-20</cmd_min>
+    </plugin>
+    <plugin filename="ignition-gazebo-joint-state-publisher-system"
+            name="ignition::gazebo::systems::JointStatePublisher"/>
+  </gazebo>
+
+  <!-- Differential drive (skid steer, 4 wheels) driven by /cmd_vel -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-diff-drive-system"
+            name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>left_front_wheel_joint</left_joint>
+      <left_joint>left_rear_wheel_joint</left_joint>
+      <right_joint>right_front_wheel_joint</right_joint>
+      <right_joint>right_rear_wheel_joint</right_joint>
+      <!-- wheel centre to wheel centre (joint y +-0.2245/0.2753 + tread offset in the meshes) = 0.546 m -->
+      <wheel_separation>0.546</wheel_separation>
+      <wheel_radius>0.1</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <max_linear_acceleration>2.0</max_linear_acceleration>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== Added for rover_cat_autonomy_autonomy: IMU on base_link =====
+       Only the gyro yaw rate is used (skid-steer wheel odometry is poor at yaw).
+       No magnetometer / compass is used anywhere (competition rule).
+       Needs the ignition-gazebo-imu-system plugin, which caterpillar_arena.sdf already loads. -->
+  <gazebo reference="base_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/imu</topic>
+      <ignition_frame_id>base_link</ignition_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></z>
+        </angular_velocity>
+      </imu>
+    </sensor>
+  </gazebo>
+
+</robot>

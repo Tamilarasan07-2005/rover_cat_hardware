@@ -1,0 +1,83 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# rover_cat autonomy — prior knowledge of the Moon Yard arena (Shaastra 2027 CAC)
+#
+# Map frame = Gazebo world frame of caterpillar_arena.sdf
+#   origin at arena centre, X along the 9 m side (excavation is +X),
+#   Y along the 5 m side (start zone is +Y), Z up, sand surface at z = 0.
+#
+# Only things the rules let the robot know beforehand live here:
+#   arena size, zone boundaries, our own marker positions, robot geometry.
+#   NO boulder / crater positions (rule: no uploading obstacle locations).
+# ─────────────────────────────────────────────────────────────────────────────
+
+arena: {x_min: -4.5, x_max: 4.5, y_min: -2.5, y_max: 2.5}
+
+zones:
+  start:        {x_min: -4.5,   x_max: -2.5,   y_min:  0.5,  y_max:  2.5}
+  construction: {x_min: -4.5,   x_max: -2.5,   y_min: -2.5,  y_max: -1.0}
+  excavation:   {x_min:  1.0,   x_max:  4.5,   y_min: -2.5,  y_max:  2.5}
+  berm:         {x_min: -3.775, x_max: -2.525, y_min: -2.09, y_max: -1.19}
+
+# ── ArUco markers ────────────────────────────────────────────────────────────
+# Rules (PS "Beacon and Marker Placement" + change log):
+#   * only on the wall attached to the START ZONE (its 2 sides: north + west)
+#   * max 5 when only markers are used, max 25 x 25 cm each, top edge <= 60 cm
+#   * one tag per marker
+# Layout chosen with tools/marker_coverage.py (see README for the numbers).
+markers:
+  dictionary: DICT_4X4_50
+  size: 0.22          # black square edge in metres (what the pose solver uses)
+  plate_size: 0.25    # whole sheet incl. white quiet zone (rule limit 0.25 m)
+  surface_offset: 0.003   # printed face sits this far in front of the wall face
+  list:
+    # north wall of the start zone: inner face y = +2.5, printed face looks -Y
+    - {id: 0, wall: north, x: -4.05, y:  2.5, z: 0.455, normal_yaw_deg: -90}
+    - {id: 1, wall: north, x: -3.35, y:  2.5, z: 0.455, normal_yaw_deg: -90}
+    - {id: 2, wall: north, x: -2.65, y:  2.5, z: 0.455, normal_yaw_deg: -90}
+    # west wall of the start zone: inner face x = -4.5, printed face looks +X
+    - {id: 3, wall: west,  x: -4.5,  y:  1.75, z: 0.455, normal_yaw_deg: 0}
+    - {id: 4, wall: west,  x: -4.5,  y:  0.65, z: 0.455, normal_yaw_deg: 0}
+
+# ── Robot geometry (from rover_cat.urdf; base_link frame) ───────────────────
+robot:
+  front: 0.73              # base_link -> tip of the bucket (meshes: 0.72 with the bucket raised + un-tipped)
+  back: 0.30               # base_link -> rear of chassis
+  half_width: 0.34         # wheel outer faces
+  # Skid-steer pivot point when turning on the spot (used by dead reckoning AND the swing checks).
+  # Measured in Gazebo: the front axle carries ~56 % of the weight, so it grips and the rear slides -
+  # the chassis pivots about the FRONT axle (0.417), not midway (0.12). Re-measure on the real robot
+  # (tools/estimate_rotation_center.py): it depends on the weight split and the tyres.
+  rotation_center_x: 0.415
+  rotation_center_y: -0.035  # Gazebo: pivots ~3.5 cm right of the centre line (left/right wheel joints differ by 2 mm)
+  base_height: 0.43        # wheel axle z = -0.33 + wheel radius 0.10
+
+# ── Intel RealSense D455 as defined in rover_cat.urdf ───────────────────────
+camera:
+  mount_xyz: [0.32051, 0.0037498, 0.1047]   # base_link -> camera_link (camera_joint)
+  mount_rpy: [0.0, 0.0, 0.0]
+  color: {width: 640, height: 400, hfov: 1.5184, near: 0.1, far: 50.0}
+  depth: {width: 640, height: 360, hfov: 1.5184, near: 0.4, far: 6.0}
+
+# ── Mission geometry ─────────────────────────────────────────────────────────
+mission:
+  # After the pose locks, back off to here (start zone = no rocks/craters by rule),
+  # face the obstacle field and let the depth camera map it from a distance before
+  # planning. The level D455 cannot see the ground closer than ~1.3 m.
+  survey_point: [-3.70, 1.50]
+  survey_yaw_deg: 0.0
+  survey_look_s: 1.5
+
+  # Pre-dig poses (base_link) facing +X; the bucket reaches ~0.6 m ahead, so the
+  # whole robot is inside the excavation zone (x >= 1.0) while digging.
+  dig_x: 1.40
+  dig_y_candidates: [-1.4, -0.7, 0.0, 0.7, 1.4]
+  dig_yaw_deg: 0.0
+  dig_forward: 0.30          # drive this far while scooping
+
+  # Dump: approach the berm from the north, facing -Y. At the pre-dump pose the
+  # robot first turns towards the markers to re-localise, then turns back south.
+  dump_x_candidates: [-3.15, -3.50, -2.80]   # bucket lands inside the berm box
+  pre_dump_y: -0.50
+  dump_y: -1.01              # base_link y with the bucket over the berm centre (-1.64)
+  dump_yaw_deg: -90.0
+  reloc_look_target: [-3.9, 1.5]   # point the camera at the marker cluster

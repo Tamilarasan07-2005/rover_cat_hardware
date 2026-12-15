@@ -1,0 +1,22 @@
+# Brings up can0 on the SLCAN adapter whenever /dev/rover_can appears (started by the udev rule),
+# and takes it down when the adapter is unplugged.  Same commands as det.txt:
+#   slcand -o -c -s8 /dev/ttyACM0 can0 ; ip link set can0 up ; ip link set can0 txqueuelen 100
+[Unit]
+Description=rover_cat CAN bus (SLCAN can0, 1 Mbit/s) for the RS01 motors
+BindsTo=dev-rover_can.device
+After=dev-rover_can.device
+
+[Service]
+Type=simple
+ExecStartPre=-/sbin/modprobe can
+ExecStartPre=-/sbin/modprobe can_raw
+ExecStartPre=-/sbin/modprobe slcan
+ExecStartPre=-/sbin/ip link set can0 down
+ExecStart=/usr/bin/slcand -o -c -s8 -F /dev/rover_can can0
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 50); do ip link show can0 >/dev/null 2>&1 && break; sleep 0.1; done; ip link set can0 txqueuelen 100; ip link set can0 up'
+ExecStopPost=-/sbin/ip link set can0 down
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,71 @@
+# rover_cat_autonomy nodes on the REAL robot (the simulation file is rover_cat_autonomy/config/autonomy.yaml).
+# Only topics and a few limits differ from the simulation; the logic is the same code.
+
+aruco_localizer:
+  ros__parameters:
+    color_topic: /camera/camera/color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    odom_topic: /odom          # fused wheel distance + gyro (rover_odom_node)
+    imu_topic: /imu/data_raw   # REP-103 aligned gyro from imu_rover_node; no compass anywhere (rule)
+    use_imu: true
+    publish_tf: true           # map -> odom
+    publish_odom_tf: false     # rover_odom_node already publishes odom -> base_link
+    publish_debug_image: true  # only computed while someone subscribes to /aruco/debug_image
+    max_rms_px: 2.5
+    base_height: -1.0
+    distortion_mode: auto      # none | forward | inverse | auto (picks the lowest reprojection error)
+    distortion_trial_frames: 15
+
+obstacle_mapper:
+  ros__parameters:
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    depth_info_topic: /camera/camera/aligned_depth_to_color/camera_info
+    resolution: 0.05
+    stride: 4
+    max_range: 2.8
+    h_obstacle: 0.08
+    h_crater: -0.08            # real, bumpy sand (README section 8)
+    max_rate: 5.0
+    max_sigma_xy: 0.30
+    max_turn_rate: 0.7
+    publish_rate: 5.0
+
+mission_controller:
+  ros__parameters:
+    control_rate: 10.0
+    autostart: false           # started from the joystick (A) or /rover/autonomy
+    init_search: true          # if not localised yet, turn in place to find markers
+    init_best_view: true
+    init_survey: true
+    v_max: 0.25                # a little slower than the sim for the first real runs
+    w_max: 0.40                # = robot_drive_node spin_max_angular
+    search_w: 0.30
+    lookahead: 0.40
+    goal_tol: 0.10
+    obstacle_lethal: 0.45
+    wall_lethal: 0.55
+    inflate: 1.0
+    inflate_gain: 6.0
+    replan_period: 1.0
+    travel_lift: 0.30
+    travel_tilt: 0.40
+    dig_lower_lift: -0.05
+    dig_lower_tilt: -0.20
+    dig_curl_tilt: 0.55
+    dig_raise_lift: 0.30
+    dig_speed: 0.08
+    dump_lift: 0.60
+    dump_tilt: -0.55
+    dump_speed: 0.10
+    reloc_hold: 2.5
+    reloc_sweep_deg: 25.0
+    safety_stop: 0.10          # sim 0.06; more margin on the real robot (README section 9)
+    safety_slow: 0.30
+    safety_horizon: 0.8
+    safety_wall: 0.05
+
+map_viewer:                    # runs on the LAPTOP (laptop.launch.py), window on
+  ros__parameters:
+    show_window: true
+    rate: 5.0
+    save_path: ''

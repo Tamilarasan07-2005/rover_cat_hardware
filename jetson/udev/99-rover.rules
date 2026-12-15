@@ -1,0 +1,28 @@
+# rover_cat - stable device names on the Jetson.   Installed by scripts/install_udev.sh
+#   /dev/rover_can    SLCAN USB-CAN adapter (RS01 motors)  -> also starts rover-can.service (can0 up)
+#   /dev/rover_esp32  ESP32 (bucket actuator + servo)
+#   /dev/rover_joy    gamepad, only if you ever plug it into the Jetson
+#
+# These are GENERIC rules by USB chip (vendor:product).  They work as long as the CAN adapter and
+# the ESP32 use different chips.  If they do not, or nothing matches, run
+#   sudo ./scripts/detect_devices.sh --write
+# which writes /etc/udev/rules.d/98-rover-local.rules matched on the exact serial numbers
+# (98 runs before 99, so the exact rules win).
+
+# ---- CAN adapter (the one you start with: slcand -o -c -s8 /dev/ttyACM0 can0) ----
+# CANable / CANable 2 (slcan firmware)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="16d0", ATTRS{idProduct}=="117e", SYMLINK+="rover_can", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="rover-can.service"
+# STM32 virtual COM port (many slcan adapters / CANable clones / USB2CAN-slcan)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", SYMLINK+="rover_can", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="rover-can.service"
+
+# ---- ESP32 ----
+# CP210x (most ESP32 DevKit boards)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="rover_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+# CH340 / CH9102
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="rover_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", SYMLINK+="rover_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+# ESP32-S2/S3/C3 native USB
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", SYMLINK+="rover_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# ---- gamepad (any joystick device) ----
+SUBSYSTEM=="input", KERNEL=="js[0-9]*", SYMLINK+="rover_joy", MODE="0666"

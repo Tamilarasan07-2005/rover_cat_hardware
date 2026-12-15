@@ -1,0 +1,25 @@
+# Optional laptop container:  xhost +local:docker && docker compose --env-file ../.env up
+# (first run ../scripts/make_cyclonedds.sh to create ~/cyclonedds_laptop.xml)
+name: rover_laptop
+services:
+  mcc:
+    build: .
+    image: rover_cat_laptop:humble
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-10}
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///cyclonedds.xml
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/cyclonedds_laptop.xml:/cyclonedds.xml:ro
+      - ../../ros2_ws:/workspace
+      - /dev:/dev:ro
+    devices:
+      - /dev/dri:/dev/dri
+    device_cgroup_rules:
+      - 'c 13:* rmw'
+    command: ["ros2", "launch", "rover_cat_hardware", "laptop.launch.py", "twin:=${TWIN:-false}"]

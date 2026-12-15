@@ -1,0 +1,97 @@
+# rover_cat_hardware - parameters of the nodes that talk to the real robot.
+# Values marked ASSUME are guesses: check them on the robot.  Keep the decimal point on floats.
+
+robot_drive_node:            # your robot_drive_node.py (RobStride RS01 over SocketCAN), unchanged
+  ros__parameters:
+    interface: socketcan
+    channel: can0            # brought up automatically by the udev rule + rover-can@ service on the host
+    motor_ids: [1, 2, 3, 4]  # FR, FL, BL, BR
+    motor_signs: [1, -1, -1, 1]
+    wheel_radius: 0.10
+    track_width: 0.546       # ASSUME: from the URDF (wheel_separation). Measure centre-to-centre!
+    turn_scale: 1.5
+    max_linear: 0.4
+    max_angular: 0.4
+    # Autonomy needs tighter arcs than manual driving: pure pursuit asks for radii down to
+    # ~0.3 m and the A* paths were planned for that in the simulation.  Your joystick limit
+    # (0.8 m) is still applied by rover_supervisor for MANUAL driving.  ASSUME: 0.35 m is safe on sand.
+    min_turn_radius: 0.35
+    allow_spin: true
+    spin_max_angular: 0.4
+    cmd_timeout: 0.5
+    motor_can_timeout: 1.0
+    control_rate: 50.0
+    odom_rate: 20.0
+
+imu_rover_node:              # your imu_rover_node.py (D455 IMU -> /imu/data_raw, /imu/data)
+  ros__parameters:
+    input_topic: /camera/camera/imu
+    calibrate_gyro: true     # keep the rover STILL for the first 4 s after start-up
+    calibration_time: 4.0
+    publish_static_tf: false # the URDF + realsense driver already place the camera; avoids a 2nd parent
+
+rover_odom_node:             # your rover_odom_node.py: wheel distance + gyro yaw -> /odom + TF odom->base_link
+  ros__parameters:
+    wheel_odom_topic: /wheel_odom
+    imu_topic: /imu/data_raw
+    odom_topic: /odom
+    publish_tf: true
+
+bucket_driver:
+  ros__parameters:
+    port: /dev/rover_esp32   # udev symlink (see udev/99-rover.rules)
+    baud: 115200             # ASSUME
+    lift_min_rad: -0.15      # URDF bucket_lift_joint limits
+    lift_max_rad: 0.70
+    lift_permille_at_min: 1000   # ASSUME: bucket lowest = actuator fully extended
+    lift_permille_at_max: 0      #         bucket highest = actuator fully retracted (URDF comment)
+    tilt_center_deg: 90.0    # ASSUME: servo angle at tilt 0 rad
+    tilt_sign: 1.0           # ASSUME: flip to -1.0 if "tip sand" lifts the lip instead
+    tilt_gear: 1.0
+    servo_min_deg: 0.0
+    servo_max_deg: 180.0
+
+rover_supervisor:            # joystick + modes + auto-dig / auto-dump + command mux
+  ros__parameters:
+    # joy_linux (Xbox / XInput) indices - run with print_mapping:=true to check your pad
+    axis_drive: 1
+    axis_steer: 3
+    axis_dpad_x: 6
+    axis_dpad_y: 7
+    button_a: 0
+    button_b: 1
+    button_x: 2
+    button_y: 3
+    button_lb: 4
+    button_rb: 5
+    button_back: 6
+    button_start: 7
+    max_linear: 0.4
+    max_angular: 0.4
+    min_turn_radius: 0.8     # manual driving keeps your sand-friendly limit
+    spin_max_angular: 0.4
+    speed_scale: 0.5
+    joy_timeout: 0.5
+    # excavation / dump sequences - same names and values as rover_cat_autonomy config/autonomy.yaml
+    travel_lift: 0.30
+    travel_tilt: 0.40
+    dig_lower_lift: -0.05
+    dig_lower_tilt: -0.20
+    dig_curl_tilt: 0.55
+    dig_raise_lift: 0.30
+    dig_speed: 0.08
+    dig_forward: 0.30
+    dump_lift: 0.60
+    dump_tilt: -0.55
+    dump_speed: 0.10
+    dump_forward: 0.51       # drive this far toward the berm before tipping (sim: pre-dump -> dump spot)
+    bucket_timeout: 12.0     # s: the real actuator is slow; a bucket step waits for "reached" up to this
+
+telemetry_relay:
+  ros__parameters:
+    color_topic: /camera/camera/color/image_raw
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    color_rate: 2.0
+    depth_rate: 1.0
+    width: 320
+    jpeg_quality: 50

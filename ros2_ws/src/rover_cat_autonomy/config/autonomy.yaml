@@ -1,0 +1,68 @@
+# Node parameters for rover_cat_autonomy (keep the decimal point on floats - ROS 2 is strict about types)
+
+aruco_localizer:
+  ros__parameters:
+    color_topic: /camera/color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    odom_topic: /odom
+    imu_topic: /imu
+    use_imu: true              # gyro yaw rate; no compass is used (rule)
+    publish_tf: true           # map -> odom
+    publish_odom_tf: true      # odom -> base_link from /odom (don't also bridge /model/rover_cat/tf)
+    publish_debug_image: true  # /aruco/debug_image (only computed when someone subscribes)
+    max_rms_px: 2.5            # reject marker fixes with larger reprojection error
+    base_height: -1.0          # <0: use robot.base_height from arena.yaml
+
+obstacle_mapper:
+  ros__parameters:
+    depth_topic: /camera/depth/image_raw
+    depth_info_topic: /camera/depth/camera_info
+    resolution: 0.05
+    stride: 4                  # use every 4th depth pixel
+    max_range: 2.8             # m - farther points are too sensitive to small pose / pitch errors
+    h_obstacle: 0.08           # m above the fitted ground  -> boulder
+    h_crater: -0.06            # m below the fitted ground  -> crater (raise to -0.08 on bumpy real sand)
+    max_rate: 5.0
+    max_sigma_xy: 0.30         # don't map while the pose is too uncertain
+    max_turn_rate: 0.7
+    publish_rate: 5.0          # was 2 Hz: new obstacles reached the planner up to 0.5 s late
+
+mission_controller:
+  ros__parameters:
+    control_rate: 10.0
+    init_best_view: true       # after locking, turn to the heading that sees the most markers
+    init_survey: true          # then look at the obstacle field from the back of the start zone
+    v_max: 0.30
+    w_max: 0.60
+    search_w: 0.35
+    lookahead: 0.40
+    goal_tol: 0.10
+    obstacle_lethal: 0.45      # base_link keeps this far from any sensed obstacle cell
+    wall_lethal: 0.55          # ... and this far from the arena boundary (virtual geofence)
+    inflate: 1.0
+    inflate_gain: 6.0
+    replan_period: 1.0         # was 2.0: replan sooner after the map changes
+    travel_lift: 0.30          # bucket carried up: no dragging / bulldozing (rule)
+    travel_tilt: 0.40
+    dig_lower_lift: -0.05
+    dig_lower_tilt: -0.20
+    dig_curl_tilt: 0.55
+    dig_raise_lift: 0.30
+    dig_speed: 0.08
+    dump_lift: 0.60
+    dump_tilt: -0.55
+    dump_speed: 0.10
+    reloc_hold: 2.5
+    reloc_sweep_deg: 25.0
+    # safety governor (every motion command): the footprint is pushed forward along the command
+    # for safety_horizon s, pivoting about robot.rotation_center_x
+    safety_stop: 0.06          # m: closer than this to a mapped obstacle -> stop, back off, replan
+    safety_slow: 0.25          # m: closer than this -> scale the speed down (min x0.35)
+    safety_horizon: 0.8        # s
+    safety_wall: 0.03          # m to the arena boundary (virtual geofence)
+
+map_viewer:
+  ros__parameters:
+    show_window: true
+    rate: 5.0
+    save_path: ''

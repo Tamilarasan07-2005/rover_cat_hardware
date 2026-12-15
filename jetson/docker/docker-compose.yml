@@ -1,0 +1,74 @@
+# rover_cat on the Jetson.   ./scripts/start.sh   (or: docker compose --env-file ../.env up -d)
+#
+# Two containers from the same image, both host-networked (CAN = host netdev, DDS = host Wi-Fi):
+#   camera  realsense2_camera (it can reset/re-enumerate on its own without taking the drive down)
+#   rover   drive, IMU, odometry, bucket, supervisor, autonomy, telemetry (jetson.launch.py)
+# No --privileged: USB for the camera via /dev/bus/usb + a cgroup rule, serial / joystick via
+# the udev symlinks (/dev/rover_esp32, /dev/rover_joy) in a read-only /dev bind with cgroup rules,
+# so a replugged device comes back without restarting anything.
+name: rover_cat
+
+x-common: &common
+  image: rover_cat_hw:humble
+  network_mode: host
+  ipc: host
+  init: true
+  restart: unless-stopped
+  env_file: ../.env
+  environment:
+    - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    - ROS_LOCALHOST_ONLY=0
+    - ROS_LOG_DIR=/logs/ros
+    - PYTHONUNBUFFERED=1
+  volumes:
+    - ../../ros2_ws:/workspace
+    - ../../logs:/logs
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  camera:
+    <<: *common
+    container_name: rover_camera
+    device_cgroup_rules:
+      - 'c 189:* rmw'          # USB devices (RSUSB backend talks to the D455 through libusb)
+    volumes:
+      - ../../ros2_ws:/workspace
+      - ../../logs:/logs
+      - /dev/bus/usb:/dev/bus/usb
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - ROS_LOCALHOST_ONLY=0
+      - ROS_LOG_DIR=/logs/ros
+      - AUTO_BUILD=0
+    command: ["ros2", "launch", "rover_cat_hardware", "camera.launch.py"]
+    depends_on: [rover]
+
+  rover:
+    <<: *common
+    container_name: rover_main
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-jetson_ros_humble:humble}
+    device_cgroup_rules:
+      - 'c 166:* rmw'          # ttyACM*  (ESP32 with native USB / CDC, SLCAN adapter)
+      - 'c 188:* rmw'          # ttyUSB*  (ESP32 with CP210x / CH340)
+      - 'c 13:* rmw'           # input    (joystick, only if it is plugged into the Jetson)
+    volumes:
+      - ../../ros2_ws:/workspace
+      - ../../logs:/logs
+      - /dev:/dev:ro           # device nodes + udev symlinks; access still limited by the cgroup rules
+    command: ["bash", "-c", "ros2 launch rover_cat_hardware jetson.launch.py camera:=false joy:=${JOY_ON_JETSON:-false}"]
+
+  # one-off: rebuild the workspace   docker compose run --rm build
+  build:
+    <<: *common
+    container_name: rover_build
+    restart: "no"
+    profiles: [tools]
+    environment:
+      - AUTO_BUILD=0
+    command: ["bash", "-c", "cd /workspace && colcon build --symlink-install --parallel-workers 2"]

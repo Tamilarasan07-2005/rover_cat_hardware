@@ -1,0 +1,2 @@
+# rover_cat - the gamepad always appears as /dev/rover_joy on the laptop (any joystick device).
+SUBSYSTEM=="input", KERNEL=="js[0-9]*", SYMLINK+="rover_joy", MODE="0666"

@@ -1,0 +1,244 @@
+<?xml version="1.0" ?>
+<!--
+  Caterpillar Autonomy Challenge (Shaastra 2027) - Moon Yard arena
+  For Ignition Gazebo Fortress (Ubuntu 22.04):   ign gazebo -v 3 caterpillar_arena.sdf
+
+  COORDINATES (metres, Z up, ground/sand surface at z = 0):
+    Arena is 9 m (X) x 5 m (Y), centred on the origin  ->  X: -4.5..+4.5, Y: -2.5..+2.5
+    Looking down on the arena (X to the right, Y up the page), like the PDF diagram:
+
+      +2.5 +==========+===========================+=================+
+           | START    |                           |                 |
+           | ZONE     |      OBSTACLE ZONE        |  EXCAVATION     |
+           | 2 x 2 m  |   (boulders + craters)    |  ZONE           |
+           |          |                           |  3.5 x 5 m      |
+      -1.0 +==========+                           |                 |
+           | CONSTR.  |                           |                 |
+           | 2 x 1.5  |                           |                 |
+      -2.5 +==========+===========================+=================+
+         -4.5       -2.5                         1.0               4.5
+
+    Start zone        : X -4.5..-2.5, Y  0.5..2.5   (top-left, centre -3.5, 1.5)
+    Construction zone : X -4.5..-2.5, Y -2.5..-1.0  (bottom-left)
+    Target berm area  : 1.25 m x 0.9 m red rectangle, centre (-3.15, -1.64)
+    Excavation zone   : X  1.0.. 4.5 (whole 5 m height)
+
+  Sand is modelled as a rigid surface (it is not deformable). Craters are real
+  pits (20 cm deep) in the sand layer. Boulders are static cylinders.
+-->
+<sdf version="1.8">
+  <world name="caterpillar_arena">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"/>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.02 0.02 0.06 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+
+    <!-- Safety floor below the arena so anything that falls out is caught -->
+    <model name="outer_floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <pose>0 0 -0.31 0 0 0</pose>
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 -0.31 0 0 0</pose>
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material>
+            <ambient>0.08 0.08 0.09 1</ambient>
+            <diffuse>0.08 0.08 0.09 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ SAND ============ -->
+    <!-- Bottom sand layer: z -0.30 .. -0.20 (this is the floor of the craters) -->
+    <model name="sand_base">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <pose>0 0 -0.25 0 0 0</pose>
+          <geometry><box><size>9 5 0.1</size></box></geometry>
+          <surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 -0.25 0 0 0</pose>
+          <geometry><box><size>9 5 0.1</size></box></geometry>
+          <material>
+            <ambient>0.35 0.28 0.20 1</ambient>
+            <diffuse>0.35 0.28 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Top sand layer: z -0.20 .. 0.00, split into strips so that the craters are open pits.
+         Craters (square pits, 20 cm deep):
+           A (-0.10,  1.90) 0.50 m   obstacle zone
+           B (-0.50, -0.60) 0.45 m   obstacle zone
+           C (-1.60,  0.90) 0.40 m   obstacle zone
+           D ( 3.90,  0.00) 0.50 m   excavation zone                                   -->
+    <model name="sand_top">
+      <static>true</static>
+      <link name="link">
+
+        <!-- Row y -2.5 .. -0.825 (full) -->
+        <collision name="r1"><pose>0 -1.6625 -0.1 0 0 0</pose><geometry><box><size>9 1.675 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r1"><pose>0 -1.6625 -0.1 0 0 0</pose><geometry><box><size>9 1.675 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y -0.825 .. -0.375 (crater B, x -0.725..-0.275) -->
+        <collision name="r2a"><pose>-2.6125 -0.6 -0.1 0 0 0</pose><geometry><box><size>3.775 0.45 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r2a"><pose>-2.6125 -0.6 -0.1 0 0 0</pose><geometry><box><size>3.775 0.45 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+        <collision name="r2b"><pose>2.1125 -0.6 -0.1 0 0 0</pose><geometry><box><size>4.775 0.45 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r2b"><pose>2.1125 -0.6 -0.1 0 0 0</pose><geometry><box><size>4.775 0.45 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y -0.375 .. -0.25 (full) -->
+        <collision name="r3"><pose>0 -0.3125 -0.1 0 0 0</pose><geometry><box><size>9 0.125 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r3"><pose>0 -0.3125 -0.1 0 0 0</pose><geometry><box><size>9 0.125 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y -0.25 .. 0.25 (crater D, x 3.65..4.15) -->
+        <collision name="r4a"><pose>-0.425 0 -0.1 0 0 0</pose><geometry><box><size>8.15 0.5 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r4a"><pose>-0.425 0 -0.1 0 0 0</pose><geometry><box><size>8.15 0.5 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+        <collision name="r4b"><pose>4.325 0 -0.1 0 0 0</pose><geometry><box><size>0.35 0.5 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r4b"><pose>4.325 0 -0.1 0 0 0</pose><geometry><box><size>0.35 0.5 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y 0.25 .. 0.7 (full) -->
+        <collision name="r5"><pose>0 0.475 -0.1 0 0 0</pose><geometry><box><size>9 0.45 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r5"><pose>0 0.475 -0.1 0 0 0</pose><geometry><box><size>9 0.45 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y 0.7 .. 1.1 (crater C, x -1.8..-1.4) -->
+        <collision name="r6a"><pose>-3.15 0.9 -0.1 0 0 0</pose><geometry><box><size>2.7 0.4 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r6a"><pose>-3.15 0.9 -0.1 0 0 0</pose><geometry><box><size>2.7 0.4 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+        <collision name="r6b"><pose>1.55 0.9 -0.1 0 0 0</pose><geometry><box><size>5.9 0.4 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r6b"><pose>1.55 0.9 -0.1 0 0 0</pose><geometry><box><size>5.9 0.4 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y 1.1 .. 1.65 (full) -->
+        <collision name="r7"><pose>0 1.375 -0.1 0 0 0</pose><geometry><box><size>9 0.55 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r7"><pose>0 1.375 -0.1 0 0 0</pose><geometry><box><size>9 0.55 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y 1.65 .. 2.15 (crater A, x -0.35..0.15) -->
+        <collision name="r8a"><pose>-2.425 1.9 -0.1 0 0 0</pose><geometry><box><size>4.15 0.5 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r8a"><pose>-2.425 1.9 -0.1 0 0 0</pose><geometry><box><size>4.15 0.5 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+        <collision name="r8b"><pose>2.325 1.9 -0.1 0 0 0</pose><geometry><box><size>4.35 0.5 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r8b"><pose>2.325 1.9 -0.1 0 0 0</pose><geometry><box><size>4.35 0.5 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+        <!-- Row y 2.15 .. 2.5 (full) -->
+        <collision name="r9"><pose>0 2.325 -0.1 0 0 0</pose><geometry><box><size>9 0.35 0.2</size></box></geometry><surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+        <visual name="r9"><pose>0 2.325 -0.1 0 0 0</pose><geometry><box><size>9 0.35 0.2</size></box></geometry><material><ambient>0.76 0.65 0.46 1</ambient><diffuse>0.76 0.65 0.46 1</diffuse></material></visual>
+
+      </link>
+    </model>
+
+    <!-- ============ WALLS (outside the 9 x 5 m playing area) ============ -->
+    <model name="arena_walls">
+      <static>true</static>
+      <link name="link">
+        <collision name="north"><pose>0 2.55 0.3 0 0 0</pose><geometry><box><size>9.2 0.1 0.6</size></box></geometry></collision>
+        <visual name="north"><pose>0 2.55 0.3 0 0 0</pose><geometry><box><size>9.2 0.1 0.6</size></box></geometry><material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material></visual>
+        <collision name="south"><pose>0 -2.55 0.3 0 0 0</pose><geometry><box><size>9.2 0.1 0.6</size></box></geometry></collision>
+        <visual name="south"><pose>0 -2.55 0.3 0 0 0</pose><geometry><box><size>9.2 0.1 0.6</size></box></geometry><material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material></visual>
+        <collision name="west"><pose>-4.55 0 0.3 0 0 0</pose><geometry><box><size>0.1 5 0.6</size></box></geometry></collision>
+        <visual name="west"><pose>-4.55 0 0.3 0 0 0</pose><geometry><box><size>0.1 5 0.6</size></box></geometry><material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material></visual>
+        <collision name="east"><pose>4.55 0 0.3 0 0 0</pose><geometry><box><size>0.1 5 0.6</size></box></geometry></collision>
+        <visual name="east"><pose>4.55 0 0.3 0 0 0</pose><geometry><box><size>0.1 5 0.6</size></box></geometry><material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ============ ZONE MARKINGS (visual only, no collision) ============ -->
+    <model name="zone_markings">
+      <static>true</static>
+      <link name="link">
+        <!-- Starting zone (green) 2 x 2 m -->
+        <visual name="start_zone"><pose>-3.5 1.5 0.002 0 0 0</pose><geometry><box><size>2 2 0.004</size></box></geometry>
+          <material><ambient>0.3 0.8 0.3 1</ambient><diffuse>0.3 0.8 0.3 1</diffuse><specular>0 0 0 1</specular></material><transparency>0.55</transparency></visual>
+        <!-- Construction zone (blue-grey) 2 x 1.5 m -->
+        <visual name="construction_zone"><pose>-3.5 -1.75 0.002 0 0 0</pose><geometry><box><size>2 1.5 0.004</size></box></geometry>
+          <material><ambient>0.45 0.5 0.75 1</ambient><diffuse>0.45 0.5 0.75 1</diffuse><specular>0 0 0 1</specular></material><transparency>0.55</transparency></visual>
+        <!-- Excavation zone (pink) 3.5 x 5 m -->
+        <visual name="excavation_zone"><pose>2.75 0 0.002 0 0 0</pose><geometry><box><size>3.5 5 0.004</size></box></geometry>
+          <material><ambient>0.95 0.55 0.8 1</ambient><diffuse>0.95 0.55 0.8 1</diffuse><specular>0 0 0 1</specular></material><transparency>0.65</transparency></visual>
+        <!-- Target berm rectangle 1.25 x 0.9 m, centre (-3.15, -1.64) -->
+        <visual name="berm_bottom"><pose>-3.15 -2.09 0.004 0 0 0</pose><geometry><box><size>1.25 0.03 0.004</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="berm_top"><pose>-3.15 -1.19 0.004 0 0 0</pose><geometry><box><size>1.25 0.03 0.004</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="berm_left"><pose>-3.775 -1.64 0.004 0 0 0</pose><geometry><box><size>0.03 0.9 0.004</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+        <visual name="berm_right"><pose>-2.525 -1.64 0.004 0 0 0</pose><geometry><box><size>0.03 0.9 0.004</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ============ BOULDERS: obstacle zone (30-40 cm diameter, varying height) ============ -->
+    <model name="boulder_1"><static>true</static><pose>-1.65 1.73 0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.15</radius><length>0.2</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.15</radius><length>0.2</length></cylinder></geometry><material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_2"><static>true</static><pose>0.85 2.0 0.175 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.18</radius><length>0.35</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.18</radius><length>0.35</length></cylinder></geometry><material><ambient>0.38 0.37 0.36 1</ambient><diffuse>0.38 0.37 0.36 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_3"><static>true</static><pose>-4.1 -0.2 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.17</radius><length>0.3</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.17</radius><length>0.3</length></cylinder></geometry><material><ambient>0.42 0.41 0.4 1</ambient><diffuse>0.42 0.41 0.4 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_4"><static>true</static><pose>-0.9 -1.45 0.125 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.17</radius><length>0.25</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.17</radius><length>0.25</length></cylinder></geometry><material><ambient>0.36 0.36 0.38 1</ambient><diffuse>0.36 0.36 0.38 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_5"><static>true</static><pose>-1.2 -1.9 0.2 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.2</radius><length>0.4</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.2</radius><length>0.4</length></cylinder></geometry><material><ambient>0.4 0.38 0.37 1</ambient><diffuse>0.4 0.38 0.37 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_6"><static>true</static><pose>0.7 -0.95 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.19</radius><length>0.3</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.19</radius><length>0.3</length></cylinder></geometry><material><ambient>0.39 0.39 0.39 1</ambient><diffuse>0.39 0.39 0.39 1</diffuse></material></visual>
+      </link></model>
+
+    <!-- ============ BOULDERS: excavation zone (similar or smaller) ============ -->
+    <model name="boulder_exc_1"><static>true</static><pose>2.5 1.5 0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.15</radius><length>0.2</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.15</radius><length>0.2</length></cylinder></geometry><material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_exc_2"><static>true</static><pose>4.1 1.9 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.17</radius><length>0.3</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.17</radius><length>0.3</length></cylinder></geometry><material><ambient>0.37 0.37 0.37 1</ambient><diffuse>0.37 0.37 0.37 1</diffuse></material></visual>
+      </link></model>
+    <model name="boulder_exc_3"><static>true</static><pose>2.5 -2.0 0.125 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.15</radius><length>0.25</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.15</radius><length>0.25</length></cylinder></geometry><material><ambient>0.41 0.4 0.39 1</ambient><diffuse>0.41 0.4 0.39 1</diffuse></material></visual>
+      </link></model>
+
+  </world>
+</sdf>
